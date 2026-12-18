@@ -30,6 +30,9 @@ Tools exposed:
 - `audit_csv_table` — Audit any CSV payload for Excel data-corruption hazards.
 - `convert_table_to_rag_markdown` — Convert CSV into lossless Markdown or XML-escaped Claude `<table_data>`.
 
+### MCP Directory & Online Testing
+Browse MCP server tools, inspect quality scores, and test servers online via [Glama MCP Servers](https://glama.ai/mcp/servers) and [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Run Tests
 ```bash
 npm test
