@@ -40,6 +40,7 @@ npm test
 
 ## Pro Tools & Custom Automation
 - **TableCraft Pro ($12 one-time lifetime license, no subscription)** — Capture multi-table web pages straight to leading-zero-safe `.xlsx`: https://payhip.com/b/Nbr4G
+- **SaaS Pricing & Tier Change Monitor (Apify Pay-Per-Event)** — Automated structured monitoring & webhook diff alerts for public SaaS `/pricing` pages: https://apify.com/huanxi12301/saas-pricing-change-monitor
 - **Custom Python / Excel / n8n Automation & Vibe-Coding Rescue** — Book a fixed-scope 24h sprint by PerryZ Studio: https://www.fiverr.com/perryzhang6006
 
 ## License
