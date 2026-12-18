@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ZhangPerry/sheetguard-studio",
+  "title": "SheetGuard Studio \u2014 SKU & RAG Table MCP",
+  "description": "Zero-dep MCP server to audit CSV leading-zero SKUs, 18-digit IDs, and export RAG Markdown.",
+  "websiteUrl": "https://zhangperry.github.io/sheetguard-studio/",
+  "repository": {
+    "url": "https://github.com/ZhangPerry/sheetguard-studio",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/ZhangPerry/sheetguard-studio/releases/download/v1.0.1/sheetguard-studio-1.0.1.mcpb",
+      "fileSha256": "c64868c5d48ccfb8d76e410a762255b7239fc3f75a092222e51e09d26c7994e5",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
