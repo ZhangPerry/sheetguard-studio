@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SheetGuard Studio — Stop Excel From Corrupting SKUs (00127, 1E04 &amp; 18-Digit IDs)</title>
+<meta name="description" content="100% browser-local zero-upload Excel/CSV leading-zero protector and AI-RAG lossless table converter. Export string-locked .xlsx, Markdown, Claude XML, and JSON in 1 click." />
+<style>
+  :root {
+    --bg: #080d18; --panel: #10182b; --panel2: #16223c; --border: rgba(148,163,184,.2);
+    --text: #f1f5f9; --muted: #94a3b8; --blue: #38bdf8; --green: #22c55e; --red: #f87171; --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .shell { max-width: 1220px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#22c55e); display: grid; place-items: center; font-weight: 900; font-size: 20px; color: #04101d; }
+  .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -.2px; }
+  .brand p { font-size: 13px; color: var(--muted); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--panel); color: #cbd5e1; }
+  .badge.local { border-color: rgba(34,197,94,.45); color: #4ade80; background: rgba(34,197,94,.1); }
+
+  .hero { background: linear-gradient(145deg, #101b33, #0c1528); border: 1px solid rgba(56,189,248,.3); border-radius: 18px; padding: 26px 28px; margin-bottom: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
+  .hero h2 { font-size: 28px; font-weight: 900; line-height: 1.2; max-width: 680px; }
+  .hero h2 span { color: var(--blue); }
+  .hero p { color: var(--muted); font-size: 15px; margin-top: 8px; max-width: 680px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  button, .link-btn {
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.primary { background: var(--blue); color: #06131f; border-color: var(--blue); }
+  button.green { background: var(--green); color: #05180d; border-color: var(--green); }
+  button:hover, .link-btn:hover { filter: brightness(1.08); }
+
+  .workspace { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .drop { border: 2px dashed rgba(56,189,248,.4); border-radius: 12px; padding: 14px; text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
+  textarea {
+    width: 100%; height: 220px; background: #070c16; color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; font-family: Consolas, ui-monospace, monospace; font-size: 13px; resize: vertical;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--panel2); border-radius: 12px; padding: 12px 14px; border: 1px solid var(--border); }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 24px; font-weight: 900; margin-top: 2px; }
+  .stat.danger .v { color: var(--red); } .stat.ok .v { color: var(--green); }
+
+  .hazards { max-height: 185px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #0c1425; color: var(--muted); position: sticky; top: 0; }
+  .tag-red { background: rgba(248,113,113,.16); color: #fca5a5; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+  .tag-green { background: rgba(34,197,94,.16); color: #86efac; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; background: var(--panel2); color: var(--muted); border: 1px solid var(--border); cursor: pointer; font-weight: 700; }
+  .tab.active { background: var(--blue); color: #051320; border-color: var(--blue); }
+  pre {
+    background: #060b14; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; color: #cbd5e1; max-height: 220px; overflow: auto; white-space: pre-wrap;
+  }
+
+  .cta-bar {
+    margin-top: 24px; background: linear-gradient(90deg, rgba(56,189,248,.12), rgba(34,197,94,.12));
+    border: 1px solid rgba(56,189,248,.35); border-radius: 16px; padding: 18px 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .cta-bar h4 { font-size: 16px; font-weight: 800; }
+  .cta-bar p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="logo">SG</div>
+      <div><h1>SheetGuard Studio</h1><p>Zero-Upload Spreadsheet SKU Shield &amp; AI-RAG Table Converter</p></div>
+    </div>
+    <div class="badges">
+      <span class="badge local">100% Browser-Local · Zero Upload</span>
+      <span class="badge">MCP Server Included</span>
+      <span class="badge">MIT Open Source</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>Stop Excel from silently destroying <span>00127</span> SKUs, <span>1E04</span> codes &amp; 18-digit Order IDs.</h2>
+      <p>Drop any CSV/TSV or click the instant sample below. SheetGuard flags every silent Excel trap locally in your browser and exports string-locked <code>.xlsx</code>, clean RAG Markdown, or XML-escaped Claude prompts.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="primary" onclick="loadSample()">Load Broken SKU Demo</button>
+      <button class="green" onclick="downloadProtectedXlsx()">Export Safe .xlsx</button>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <div class="card">
+      <h3>1. Input CSV / TSV <span>Runs 100% Offline</span></h3>
+      <label class="drop">
+        Drop a <strong>.csv / .tsv</strong> file here or click to pick (never leaves your device)
+        <input type="file" id="fileIn" accept=".csv,.tsv,.txt" style="display:none" onchange="readLocalFile(this)" />
+      </label>
+      <textarea id="csvInput" oninput="runAudit()"></textarea>
+    </div>
+
+    <div class="card">
+      <h3>2. Real-Time Excel Hazard Audit &amp; Lossless Output</h3>
+      <div class="stats">
+        <div class="stat"><div class="k">Rows Scanned</div><div class="v" id="stRows">0</div></div>
+        <div class="stat danger"><div class="k">Excel Traps Caught</div><div class="v" id="stTraps">0</div></div>
+        <div class="stat ok"><div class="k">Protected Cells</div><div class="v" id="stSafe">100%</div></div>
+      </div>
+
+      <div class="hazards">
+        <table>
+          <thead><tr><th>Row / Col</th><th>Raw Value</th><th>What Excel Breaks</th><th>SheetGuard Fix</th></tr></thead>
+          <tbody id="hazardBody"></tbody>
+        </table>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="setMode('markdown', this)">AI-RAG Markdown</button>
+        <button class="tab" onclick="setMode('claude_xml', this)">Claude Safe XML</button>
+        <button class="tab" onclick="setMode('json', this)">Typed JSON</button>
+        <button class="tab" onclick="copyOut()">Copy Output</button>
+      </div>
+      <pre id="outPreview"></pre>
+    </div>
+  </div>
+
+  <section class="cta-bar">
+    <div>
+      <h4>Need 1-Click Browser Table Capture or Custom Data Automation?</h4>
+      <p>Grab TableCraft Pro (one-time $12 lifetime license, no subscription) or book a 24h custom Python/Excel cleanup sprint on Fiverr.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="link-btn" href="https://payhip.com/b/Nbr4G" target="_blank" rel="noopener">TableCraft Pro ($12 Lifetime)</a>
+      <a class="link-btn" href="https://www.fiverr.com/perryzhang6006" target="_blank" rel="noopener">Custom Cleanup on Fiverr</a>
+    </div>
+  </section>
+</div>
+
+<script>
+const SAMPLE_CSV = `SKU,Order_ID,Warehouse_Code,Product_Title,Supplier_Note
+00127,482910482910482918,1E04,"Insulated Bottle <16oz & Lid>",=HYPERLINK("http://bad")
+00098,482910482910482999,2E05,"Ceramic Mug | Matte Black",Standard
+00415,482910482910483044,009E2,"Travel Tumbler 500ml",OK
+08821,482910482910483112,3E02,"Glass Carafe & Filter",Fragile`;
+
+let currentMode = 'markdown';
+let parsedRows = [];
+
+function parseCsv(text) {
+  const rows = []; let row = []; let cur = ''; let inQ = false;
+  const s = (text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQ) {
+      if (ch === '"' && s[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function escHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function runAudit() {
+  parsedRows = parseCsv(document.getElementById('csvInput').value);
+  const issues = [];
+  for (let r = 1; r < parsedRows.length; r++) {
+    for (let c = 0; c < parsedRows[r].length; c++) {
+      const val = (parsedRows[r][c] || '').trim();
+      const col = (parsedRows[0]?.[c] || `Col${c+1}`).trim();
+      if (/^0\d+$/.test(val)) issues.push({ loc: `R${r+1} · ${col}`, raw: val, bad: val.replace(/^0+/,'') || '0', fix: 'Locked as Text' });
+      else if (/^\d{16,}$/.test(val)) issues.push({ loc: `R${r+1} · ${col}`, raw: val, bad: `${val[0]}.${val.slice(1,5)}E+${val.length-1}`, fix: 'Full 18-Digit String' });
+      else if (/^\d+[eE]\d+$/.test(val)) issues.push({ loc: `R${r+1} · ${col}`, raw: val, bad: String(Number(val)), fix: 'Anti-Scientific Lock' });
+      else if (/^[=+\-@]/.test(val)) issues.push({ loc: `R${r+1} · ${col}`, raw: val.slice(0,22), bad: 'Formula Execution!', fix: 'Neutralized Text' });
+    }
+  }
+  document.getElementById('stRows').textContent = Math.max(0, parsedRows.length - 1);
+  document.getElementById('stTraps').textContent = issues.length;
+  const tbody = document.getElementById('hazardBody');
+  tbody.innerHTML = issues.length
+    ? issues.map(i => `<tr><td>${escHtml(i.loc)}</td><td><code>${escHtml(i.raw)}</code></td><td><span class="tag-red">${escHtml(i.bad)}</span></td><td><span class="tag-green">${escHtml(i.fix)}</span></td></tr>`).join('')
+    : `<tr><td colspan="4" style="color:#4ade80">Zero Excel corruption hazards detected.</td></tr>`;
+  renderOutput();
+}
+
+function renderOutput() {
+  if (!parsedRows.length) { document.getElementById('outPreview').textContent = ''; return; }
+  const hdrs = parsedRows[0];
+  if (currentMode === 'markdown') {
+    const em = v => String(v || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    const lines = [
+      `| ${hdrs.map(em).join(' | ')} |`,
+      `| ${hdrs.map(() => '---').join(' | ')} |`,
+      ...parsedRows.slice(1).map(r => `| ${hdrs.map((_, i) => em(r[i] ?? '')).join(' | ')} |`)
+    ];
+    document.getElementById('outPreview').textContent = lines.join('\n');
+  } else if (currentMode === 'claude_xml') {
+    const body = parsedRows.slice(1).map(r =>
+      `  <row>\n${hdrs.map((h, i) => `    <cell col="${escHtml(h.trim())}">${escHtml(r[i] ?? '')}</cell>`).join('\n')}\n  </row>`
+    ).join('\n');
+    document.getElementById('outPreview').textContent = `<table_data rows="${parsedRows.length - 1}">\n${body}\n</table_data>`;
+  } else {
+    const objs = parsedRows.slice(1).map(r => Object.fromEntries(hdrs.map((h, i) => [h.trim(), r[i] ?? ''])));
+    document.getElementById('outPreview').textContent = JSON.stringify(objs, null, 2);
+  }
+}
+
+function setMode(m, el) {
+  currentMode = m;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderOutput();
+}
+
+function copyOut() {
+  navigator.clipboard?.writeText(document.getElementById('outPreview').textContent || '');
+}
+
+function readLocalFile(input) {
+  const f = input.files?.[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { document.getElementById('csvInput').value = rd.result; runAudit(); };
+  rd.readAsText(f);
+}
+
+// Pure-JS Zero-Dependency Stored ZIP + OOXML .xlsx Generator (all cells inlineStr so Excel NEVER strips leading zeros!)
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const parts = []; const central = []; let offset = 0;
+  for (const [name, content] of files) {
+    const nb = enc.encode(name), db = enc.encode(content), crc = crc32(db);
+    const lh = new ArrayBuffer(30), lv = new DataView(lh);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true);
+    lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true);
+    parts.push(new Uint8Array(lh), nb, db);
+    const ch = new ArrayBuffer(46), cv = new DataView(ch);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch), nb);
+    offset += 30 + nb.length + db.length;
+  }
+  const cSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new ArrayBuffer(22), ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(eocd)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function colRef(n) { let s = ''; while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; } return s; }
+function downloadProtectedXlsx() {
+  if (!parsedRows.length) return;
+  const rowsXml = parsedRows.map((r, ri) =>
+    `<row r="${ri+1}">${r.map((val, ci) => {
+      const safe = /^[=+\-@]/.test((val || '').trim()) ? "'" + val : (val ?? '');
+      return `<c r="${colRef(ci)}${ri+1}" t="inlineStr"><is><t>${escHtml(safe)}</t></is></c>`;
+    }).join('')}</row>`
+  ).join('');
+  const files = [
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.worksheet+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="SheetGuard_Safe" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml}</sheetData></worksheet>`]
+  ];
+  const blob = makeZip(files);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sheetguard_protected_skus.xlsx';
+  a.click();
+}
+
+function loadSample() {
+  document.getElementById('csvInput').value = SAMPLE_CSV;
+  runAudit();
+}
+loadSample();
+</script>
+</body>
+</html>

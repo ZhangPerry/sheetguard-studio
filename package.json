@@ -1,0 +1,16 @@
+{
+  "name": "sheetguard-studio",
+  "version": "1.0.0",
+  "description": "100% local browser workbench & MCP server to protect leading-zero SKUs (00127), 18-digit IDs, and convert messy tables into lossless Excel (.xlsx) & AI-RAG Markdown.",
+  "type": "module",
+  "bin": {
+    "sheetguard-mcp": "./mcp/server.mjs"
+  },
+  "scripts": {
+    "test": "node test/verify.mjs",
+    "mcp": "node mcp/server.mjs"
+  },
+  "keywords": ["excel", "csv", "sku", "leading-zeros", "markdown", "rag", "mcp", "claude", "cursor", "spreadsheet"],
+  "author": "PerryZ",
+  "license": "MIT"
+}
